@@ -1,4 +1,4 @@
-# Instruções para Claude — micro-tools
+# Instruções para agentes — micro-tools
 
 Este repo é uma coleção de micro-ferramentas web pessoais, publicadas em GitHub Pages sob o subcaminho `/<repo>/`. As regras abaixo são duras; respeite-as.
 
