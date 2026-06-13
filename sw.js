@@ -6,13 +6,14 @@
 //   1. inclua o caminho em APP_SHELL abaixo
 //   2. suba a versão do CACHE para forçar refresh nos clientes
 
-const CACHE = "tools-v7";
+const CACHE = "tools-v10";
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./sets-tracker.html",
   "./guitar-practice.html",
+  "./note-randomizer.html",
   "./manifest.json",
   "./icon.svg",
   "./icon-maskable.svg",
