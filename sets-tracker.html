@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-<title>Sets</title>
+<title>Base</title>
 <!-- iOS home-screen / standalone -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Sets">
+<meta name="apple-mobile-web-app-title" content="Base">
 <meta name="theme-color" content="#0c0a09">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -20,7 +20,7 @@
   :root{
     --bg:#0c0a09; --panel:#17130f; --panel-2:#1f1813; --line:#332921;
     --amber:#ff8a1f; --ink:#f3e7d6; --muted:#9c8b76;
-    --pull:#ff8a1f; --push:#46c0c8; --legs:#e0584b;
+    --pull:#ff8a1f; --push:#46c0c8; --legs:#e0584b; --cardio:#a78bfa;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
@@ -58,39 +58,33 @@
   .card .count{font-family:"JetBrains Mono";font-weight:800;font-size:42px;line-height:1;min-width:56px;text-align:right}
   .plus{font-family:"JetBrains Mono";font-weight:800;font-size:20px;color:#1a0f04;
     width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .plus.sm{font-size:14px}
   .minus{position:absolute;right:12px;bottom:8px;font-family:"JetBrains Mono";font-size:13px;color:var(--muted);
     border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:3px 9px;cursor:pointer}
   .card[data-c=pull] .accent{background:var(--pull)} .card[data-c=pull] .plus{background:var(--pull)}
   .card[data-c=push] .accent{background:var(--push)} .card[data-c=push] .plus{background:var(--push)}
   .card[data-c=legs] .accent{background:var(--legs)} .card[data-c=legs] .plus{background:var(--legs)}
-
-  .wksum{text-align:center;font-family:"JetBrains Mono";font-size:12px;color:var(--muted);margin:2px 0 16px}
-  .wksum b{color:var(--ink)}
+  .card[data-c=cardio] .accent{background:var(--cardio)} .card[data-c=cardio] .plus{background:var(--cardio)}
 
   .panel{border:1px solid var(--line);border-radius:14px;
     background:linear-gradient(180deg,var(--panel-2),var(--panel));padding:18px;margin-bottom:12px}
   .lbl{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.18em;color:var(--muted);
-    text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+    text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
   .lbl::after{content:"";flex:1;height:1px;background:var(--line)}
 
-  .avg{text-align:center}
-  .avgtypes{margin-top:0}
-  .avgtypes .bd{padding:14px 10px}
-  .avgtypes .bd .v{font-size:34px;line-height:1.05}
-  .avg .cap{font-size:14px;color:var(--muted);margin-top:8px}
-  .breakdown{display:flex;gap:8px;margin-top:16px}
-  .bd{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;text-align:center}
-  .bd .v{font-family:"JetBrains Mono";font-weight:700;font-size:24px}
-  .bd .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
-  .bd[data-c=pull] .v{color:var(--pull)} .bd[data-c=push] .v{color:var(--push)} .bd[data-c=legs] .v{color:var(--legs)}
-
-  .bars{display:flex;align-items:flex-end;gap:5px;height:90px;margin-top:4px}
-  .catbars{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;border-radius:4px 4px 0 0;position:relative;transition:height .2s}
-  .catbars.cur{outline:1px solid var(--amber);outline-offset:2px}
-  .catbar{flex:1;max-width:7px;min-height:2px;border-radius:3px 3px 0 0}
-  .catbar[data-c=pull]{background:var(--pull)} .catbar[data-c=push]{background:var(--push)} .catbar[data-c=legs]{background:var(--legs)}
-  .barwrap{display:flex;flex-direction:column;align-items:center;flex:1;gap:5px}
-  .bartick{font-family:"JetBrains Mono";font-size:9px;color:var(--muted)}
+  .bars4{display:flex;flex-direction:column;gap:14px}
+  .prow{--c:var(--muted)}
+  .prow[data-c=pull]{--c:var(--pull)} .prow[data-c=push]{--c:var(--push)}
+  .prow[data-c=legs]{--c:var(--legs)} .prow[data-c=cardio]{--c:var(--cardio)}
+  .phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .pname{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  .pname::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;
+    vertical-align:middle;background:var(--c)}
+  .pval{font-family:"JetBrains Mono";font-size:12px;color:var(--ink);font-weight:700}
+  .ptrack{position:relative;height:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .pfill{height:100%;border-radius:5px;transition:width .3s ease, background .3s}
+  .pmin{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45}
+  .cap{font-size:13px;color:var(--muted);margin-top:14px;text-align:center;line-height:1.4}
   .empty{font-family:"Barlow Condensed";color:var(--muted);font-size:15px;text-align:center;padding:14px 0}
 
   details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
@@ -107,7 +101,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>∑ <span>SETS</span></h1>
+    <h1>∑ <span>BASE</span></h1>
     <div class="wknav">
       <button id="prev">‹</button>
       <div class="wklabel" id="wklabel"></div>
@@ -134,23 +128,18 @@
       <div class="right"><div class="count" id="c-legs">0</div><div class="plus">+</div></div>
       <div class="minus" data-m="legs">−1</div>
     </div>
-  </div>
-
-  <div class="wksum" id="wksum"></div>
-
-  <div class="panel avg">
-    <div class="lbl">média por tipo</div>
-    <div class="breakdown avgtypes">
-      <div class="bd" data-c="pull"><div class="v" id="a-pull">—</div><div class="k">pull</div></div>
-      <div class="bd" data-c="push"><div class="v" id="a-push">—</div><div class="k">push</div></div>
-      <div class="bd" data-c="legs"><div class="v" id="a-legs">—</div><div class="k">legs</div></div>
+    <div class="card" data-c="cardio">
+      <div class="accent"></div>
+      <div><div class="name">Aeróbico</div><div class="sub">cardio · +10 min</div></div>
+      <div class="right"><div class="count" id="c-cardio">0</div><div class="plus sm">+10</div></div>
+      <div class="minus" data-m="cardio">−10</div>
     </div>
-    <div class="cap" id="avgCap">comece a registrar</div>
   </div>
 
   <div class="panel">
-    <div class="lbl">tendência por tipo</div>
-    <div id="trend"></div>
+    <div class="lbl">média semanal · histórico</div>
+    <div class="bars4" id="bars4"></div>
+    <div class="cap" id="avgCap">comece a registrar</div>
   </div>
 
   <details>
@@ -168,10 +157,17 @@
 <script>
 (() => {
   const KEY = "sets_tracker_v1";
-  const CATS = ["pull","push","legs"];
+  const CATS = ["pull","push","legs","cardio"];
+  // thresholds: min manutenção / 100% progresso
+  const METRICS = [
+    {c:"pull",  name:"PULL",      min:2,  target:10,  unit:"séries"},
+    {c:"push",  name:"PUSH",      min:2,  target:10,  unit:"séries"},
+    {c:"legs",  name:"LEGS",      min:2,  target:10,  unit:"séries"},
+    {c:"cardio",name:"AERÓBICO",  min:150,target:300, unit:"min"},
+  ];
   let offset = 0; // weeks from current
 
-  // ---- storage with safe fallback (works as file/URL; degrades in sandboxed preview) ----
+  // ---- storage with safe fallback ----
   let mem = {};
   function load(){
     try{ const raw = localStorage.getItem(KEY); mem = raw ? JSON.parse(raw) : {}; }
@@ -194,6 +190,13 @@
     const wk=1+Math.round(((d-firstThu)/864e5 - 3 + ((firstThu.getUTCDay()+6)%7))/7);
     return d.getUTCFullYear()+"-W"+String(wk).padStart(2,"0");
   }
+  function isoKeyToDate(key){
+    const [y, w] = key.split("-W"); const Y=+y, W=+w;
+    const jan4 = new Date(Y,0,4);
+    const jan4Mon = (jan4.getDay()+6)%7;
+    const mon = new Date(jan4); mon.setDate(mon.getDate()-jan4Mon + (W-1)*7);
+    mon.setHours(0,0,0,0); return mon;
+  }
   function dateForOffset(off){ const m=mondayOf(new Date()); m.setDate(m.getDate()+off*7); return m; }
   function fmt(d){ return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0"); }
 
@@ -201,11 +204,11 @@
 
   function week(off){
     const k = isoKey(dateForOffset(off));
-    return data[k] || {pull:0,push:0,legs:0};
+    return Object.assign({pull:0,push:0,legs:0,cardio:0}, data[k]||{});
   }
   function setWeek(off, w){
     const k = isoKey(dateForOffset(off));
-    if(w.pull+w.push+w.legs <= 0) delete data[k];
+    if((w.pull||0)+(w.push||0)+(w.legs||0)+(w.cardio||0) <= 0) delete data[k];
     else data[k] = w;
     save();
   }
@@ -217,59 +220,78 @@
     render();
   }
 
-  // ---- stats ----
-  function stats(){
-    const keys = Object.keys(data);
-    const n = keys.length;
-    const sum = {pull:0,push:0,legs:0};
-    keys.forEach(k=>{ const w=data[k]; sum.pull+=w.pull; sum.push+=w.push; sum.legs+=w.legs; });
-    return { n, sum,
-      avgPull: n? sum.pull/n : 0, avgPush: n? sum.push/n : 0, avgLegs: n? sum.legs/n : 0 };
+  // ---- historical weekly average: primeira → última semana registrada ----
+  function averages(){
+    const keys = Object.keys(data).sort();
+    if(!keys.length) return { n:0, avg:{} };
+    const first = isoKeyToDate(keys[0]);
+    const last  = isoKeyToDate(keys[keys.length-1]);
+    const weeks = [];
+    let d = new Date(first);
+    while(d <= last){ weeks.push(isoKey(d)); d.setDate(d.getDate()+7); }
+    const n = weeks.length;
+    const sum = {pull:0,push:0,legs:0,cardio:0};
+    weeks.forEach(k=>{ const w=data[k]||{}; CATS.forEach(c=> sum[c]+=(w[c]||0)); });
+    const avg = {}; CATS.forEach(c=> avg[c] = sum[c]/n);
+    return { n, avg };
   }
   const r1 = x => (Math.round(x*10)/10).toString();
+
+  // abaixo do mínimo: neutro (sem vermelho). no mínimo→verde fosco; no alvo→verde vivo.
+  function colorFor(v, min, target){
+    if(v < min) return "hsl(36,6%,40%)";
+    const r = Math.min(1, (v-min)/(target-min));
+    const sat = 45 + r*45;     // 45% → 90%
+    const light = 38 + r*12;   // 38% → 50%
+    return `hsl(140,${sat}%,${light}%)`;
+  }
+  function trackBackgroundFor(min, target){
+    const minPct = Math.min(100, (min/target)*100);
+    return `linear-gradient(90deg,
+      hsl(36,28%,12%) 0%,
+      hsl(36,28%,12%) ${minPct}%,
+      hsl(140,14%,10%) ${minPct}%,
+      hsl(140,14%,10%) 100%)`;
+  }
 
   // ---- render ----
   function render(){
     const w = week(offset);
     CATS.forEach(c => document.getElementById("c-"+c).textContent = w[c]);
-    // week label
+
     const mon = dateForOffset(offset), sun = new Date(mon); sun.setDate(sun.getDate()+6);
-    const tag = offset===0 ? "esta semana" : (offset===-1 ? "semana passada" : isoKey(mon));
+    const tag = offset===0 ? "atual" : (offset===-1 ? "semana passada" : isoKey(mon));
     document.getElementById("wklabel").innerHTML = "<b>"+fmt(mon)+"–"+fmt(sun)+"</b>"+tag;
     document.getElementById("next").style.visibility = offset>=0 ? "hidden":"visible";
-    document.getElementById("wksum").innerHTML = "semana selecionada";
 
-    // averages
-    const s = stats();
-    document.getElementById("a-pull").textContent = s.n? r1(s.avgPull):"—";
-    document.getElementById("a-push").textContent = s.n? r1(s.avgPush):"—";
-    document.getElementById("a-legs").textContent = s.n? r1(s.avgLegs):"—";
-    document.getElementById("avgCap").textContent = s.n
-      ? (s.n+" semana"+(s.n>1?"s":"")+" registrada"+(s.n>1?"s":"")+" · uma fraca mexe pouco")
-      : "comece a registrar";
-
-    // trend (last 12 weeks up to current real week)
-    const trend = document.getElementById("trend");
-    const weeks = [];
-    for(let i=11;i>=0;i--){ const k=isoKey(dateForOffset(-i));
-      const wk=data[k]||{pull:0,push:0,legs:0}; weeks.push({k, off:-i, pull:wk.pull||0, push:wk.push||0, legs:wk.legs||0, mon:dateForOffset(-i)}); }
-    const max = Math.max(1, ...weeks.flatMap(x=>CATS.map(c=>x[c])));
-    if(stats().n===0){ trend.innerHTML = '<div class="empty">sem dados ainda — toque num card pra começar</div>'; }
-    else{
-      trend.innerHTML = '<div class="bars">'+weeks.map(x=>{
-        return '<div class="barwrap"><div class="catbars '+(x.off===offset?'cur':'')+'" title="pull '+x.pull+' · push '+x.push+' · legs '+x.legs+'">'+
-               CATS.map(c=>'<div class="catbar" data-c="'+c+'" style="height:'+Math.round((x[c]/max)*100)+'%"></div>').join("")+'</div>'+
-               '<div class="bartick">'+fmt(x.mon)+'</div></div>';
-      }).join("")+'</div>';
+    const a = averages();
+    const bars4 = document.getElementById("bars4");
+    const avgCap = document.getElementById("avgCap");
+    if(a.n === 0){
+      bars4.innerHTML = '<div class="empty">sem histórico ainda — toque num card pra começar</div>';
+      avgCap.textContent = "comece a registrar";
+    } else {
+      bars4.innerHTML = METRICS.map(m=>{
+        const v = a.avg[m.c];
+        const pct = Math.min(100, (v/m.target)*100);
+        const minPct = Math.min(100, (m.min/m.target)*100);
+        const color = colorFor(v, m.min, m.target);
+        const track = trackBackgroundFor(m.min, m.target);
+        return `<div class="prow" data-c="${m.c}">
+          <div class="phead"><span class="pname">${m.name}</span><span class="pval">${r1(v)} / ${m.target} ${m.unit}</span></div>
+          <div class="ptrack" style="background:${track}"><div class="pfill" style="width:${pct}%;background:${color}"></div><div class="pmin" style="left:${minPct}%"></div></div>
+        </div>`;
+      }).join("");
+      avgCap.textContent = a.n+" semana"+(a.n>1?"s":"")+" no histórico · média da primeira à última registrada";
     }
   }
 
   // ---- events ----
   document.getElementById("cards").addEventListener("click", e=>{
     const minus = e.target.closest(".minus");
-    if(minus){ e.stopPropagation(); bump(minus.dataset.m, -1); return; }
+    if(minus){ e.stopPropagation(); bump(minus.dataset.m, minus.dataset.m==="cardio"?-10:-1); return; }
     const card = e.target.closest(".card");
-    if(card){ bump(card.dataset.c, +1); }
+    if(card){ bump(card.dataset.c, card.dataset.c==="cardio"?+10:+1); }
   });
   document.getElementById("prev").onclick = ()=>{ offset--; render(); };
   document.getElementById("next").onclick = ()=>{ if(offset<0){offset++; render();} };
