@@ -83,7 +83,7 @@
   .pval{font-family:"JetBrains Mono";font-size:12px;color:var(--ink);font-weight:700}
   .ptrack{position:relative;height:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
   .pfill{height:100%;border-radius:5px;transition:width .3s ease, background .3s}
-  .pmin{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45}
+  .pmark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45}
   .cap{font-size:13px;color:var(--muted);margin-top:14px;text-align:center;line-height:1.4}
   .empty{font-family:"Barlow Condensed";color:var(--muted);font-size:15px;text-align:center;padding:14px 0}
 
@@ -158,12 +158,12 @@
 (() => {
   const KEY = "sets_tracker_v1";
   const CATS = ["pull","push","legs","cardio"];
-  // thresholds: min manutenção / 100% progresso
+  // thresholds: mínimo / bom sustentável / mais resultado
   const METRICS = [
-    {c:"pull",  name:"PULL",      min:2,  target:10,  unit:"séries"},
-    {c:"push",  name:"PUSH",      min:2,  target:10,  unit:"séries"},
-    {c:"legs",  name:"LEGS",      min:2,  target:10,  unit:"séries"},
-    {c:"cardio",name:"AERÓBICO",  min:150,target:300, unit:"min"},
+    {c:"pull",  name:"PULL",      min:2,   good:4,   target:10,  unit:"séries"},
+    {c:"push",  name:"PUSH",      min:2,   good:4,   target:10,  unit:"séries"},
+    {c:"legs",  name:"LEGS",      min:2,   good:4,   target:10,  unit:"séries"},
+    {c:"cardio",name:"AERÓBICO",  min:150, good:200, target:300, unit:"min"},
   ];
   let offset = 0; // weeks from current
 
@@ -175,7 +175,7 @@
     return mem;
   }
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){}
+    try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){}
   }
 
   // ---- ISO week helpers ----
@@ -201,6 +201,12 @@
   function fmt(d){ return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0"); }
 
   const data = load();
+
+  function refreshData(){
+    const fresh = load();
+    Object.keys(data).forEach(k=>delete data[k]);
+    Object.assign(data, fresh);
+  }
 
   function week(off){
     const k = isoKey(dateForOffset(off));
@@ -237,25 +243,30 @@
   }
   const r1 = x => (Math.round(x*10)/10).toString();
 
-  // abaixo do mínimo: neutro (sem vermelho). no mínimo→verde fosco; no alvo→verde vivo.
-  function colorFor(v, min, target){
+  // abaixo do mínimo: neutro. mínimo→bom→alvo aumenta a intensidade.
+  function colorFor(v, min, good, target){
     if(v < min) return "hsl(36,6%,40%)";
     const r = Math.min(1, (v-min)/(target-min));
-    const sat = 45 + r*45;     // 45% → 90%
-    const light = 38 + r*12;   // 38% → 50%
+    const inGoodZone = v >= good;
+    const sat = (inGoodZone ? 58 : 42) + r*32;
+    const light = (inGoodZone ? 41 : 36) + r*9;
     return `hsl(140,${sat}%,${light}%)`;
   }
-  function trackBackgroundFor(min, target){
+  function trackBackgroundFor(min, good, target){
     const minPct = Math.min(100, (min/target)*100);
+    const goodPct = Math.min(100, (good/target)*100);
     return `linear-gradient(90deg,
       hsl(36,28%,12%) 0%,
       hsl(36,28%,12%) ${minPct}%,
       hsl(140,14%,10%) ${minPct}%,
+      hsl(140,14%,10%) ${goodPct}%,
+      hsl(140,24%,13%) ${goodPct}%,
       hsl(140,14%,10%) 100%)`;
   }
 
   // ---- render ----
   function render(){
+    refreshData();
     const w = week(offset);
     CATS.forEach(c => document.getElementById("c-"+c).textContent = w[c]);
 
@@ -275,11 +286,12 @@
         const v = a.avg[m.c];
         const pct = Math.min(100, (v/m.target)*100);
         const minPct = Math.min(100, (m.min/m.target)*100);
-        const color = colorFor(v, m.min, m.target);
-        const track = trackBackgroundFor(m.min, m.target);
+        const goodPct = Math.min(100, (m.good/m.target)*100);
+        const color = colorFor(v, m.min, m.good, m.target);
+        const track = trackBackgroundFor(m.min, m.good, m.target);
         return `<div class="prow" data-c="${m.c}">
-          <div class="phead"><span class="pname">${m.name}</span><span class="pval">${r1(v)} / ${m.target} ${m.unit}</span></div>
-          <div class="ptrack" style="background:${track}"><div class="pfill" style="width:${pct}%;background:${color}"></div><div class="pmin" style="left:${minPct}%"></div></div>
+          <div class="phead"><span class="pname">${m.name}</span><span class="pval">${r1(v)} · ${m.min}/${m.good}/${m.target} ${m.unit}</span></div>
+          <div class="ptrack" style="background:${track}"><div class="pfill" style="width:${pct}%;background:${color}"></div><div class="pmark" style="left:${minPct}%"></div><div class="pmark" style="left:${goodPct}%"></div></div>
         </div>`;
       }).join("");
       avgCap.textContent = a.n+" semana"+(a.n>1?"s":"")+" no histórico · média da primeira à última registrada";
@@ -308,6 +320,10 @@
   document.getElementById("resetBtn").onclick = ()=>{
     if(confirm("Apagar todos os dados?")){ Object.keys(data).forEach(k=>delete data[k]); save(); render(); }
   };
+
+  window.addEventListener("pageshow", render);
+  window.addEventListener("focus", render);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) render(); });
 
   render();
 })();
