@@ -137,7 +137,7 @@
   </div>
 
   <div class="panel">
-    <div class="lbl">média semanal · histórico</div>
+    <div class="lbl">média semanal · últimas 8 semanas</div>
     <div class="bars4" id="bars4"></div>
     <div class="cap" id="avgCap">comece a registrar</div>
   </div>
@@ -226,20 +226,15 @@
     render();
   }
 
-  // ---- historical weekly average: primeira → última semana registrada ----
+  // ---- rolling weekly average: current week and seven preceding weeks ----
   function averages(){
-    const keys = Object.keys(data).sort();
-    if(!keys.length) return { n:0, avg:{} };
-    const first = isoKeyToDate(keys[0]);
-    const last  = isoKeyToDate(keys[keys.length-1]);
-    const weeks = [];
-    let d = new Date(first);
-    while(d <= last){ weeks.push(isoKey(d)); d.setDate(d.getDate()+7); }
-    const n = weeks.length;
+    const weeks = Array.from({length:8}, (_, i) => isoKey(dateForOffset(-i)));
+    const hasData = weeks.some(k => data[k]);
+    if(!hasData) return { n:0, avg:{} };
     const sum = {pull:0,push:0,legs:0,cardio:0};
     weeks.forEach(k=>{ const w=data[k]||{}; CATS.forEach(c=> sum[c]+=(w[c]||0)); });
-    const avg = {}; CATS.forEach(c=> avg[c] = sum[c]/n);
-    return { n, avg };
+    const avg = {}; CATS.forEach(c=> avg[c] = sum[c]/weeks.length);
+    return { n:weeks.length, avg };
   }
   const r1 = x => (Math.round(x*10)/10).toString();
 
@@ -294,7 +289,7 @@
           <div class="ptrack" style="background:${track}"><div class="pfill" style="width:${pct}%;background:${color}"></div><div class="pmark" style="left:${minPct}%"></div><div class="pmark" style="left:${goodPct}%"></div></div>
         </div>`;
       }).join("");
-      avgCap.textContent = a.n+" semana"+(a.n>1?"s":"")+" no histórico · média da primeira à última registrada";
+      avgCap.textContent = "janela móvel de "+a.n+" semanas · inclui a semana atual";
     }
   }
 
