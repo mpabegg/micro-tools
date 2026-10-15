@@ -20,7 +20,7 @@
   :root{
     --bg:#0c0a09; --panel:#17130f; --panel-2:#1f1813; --line:#332921;
     --amber:#ff8a1f; --ink:#f3e7d6; --muted:#9c8b76;
-    --pull:#ff8a1f; --push:#46c0c8; --legs:#e0584b; --cardio:#a78bfa;
+    --pull:#ff8a1f; --push:#46c0c8; --legs:#e0584b;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
@@ -64,7 +64,6 @@
   .card[data-c=pull] .accent{background:var(--pull)} .card[data-c=pull] .plus{background:var(--pull)}
   .card[data-c=push] .accent{background:var(--push)} .card[data-c=push] .plus{background:var(--push)}
   .card[data-c=legs] .accent{background:var(--legs)} .card[data-c=legs] .plus{background:var(--legs)}
-  .card[data-c=cardio] .accent{background:var(--cardio)} .card[data-c=cardio] .plus{background:var(--cardio)}
 
   .panel{border:1px solid var(--line);border-radius:14px;
     background:linear-gradient(180deg,var(--panel-2),var(--panel));padding:18px;margin-bottom:12px}
@@ -75,7 +74,7 @@
   .bars4{display:flex;flex-direction:column;gap:14px}
   .prow{--c:var(--muted)}
   .prow[data-c=pull]{--c:var(--pull)} .prow[data-c=push]{--c:var(--push)}
-  .prow[data-c=legs]{--c:var(--legs)} .prow[data-c=cardio]{--c:var(--cardio)}
+  .prow[data-c=legs]{--c:var(--legs)}
   .phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
   .pname{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
   .pname::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;
@@ -128,12 +127,6 @@
       <div class="right"><div class="count" id="c-legs">0</div><div class="plus">+</div></div>
       <div class="minus" data-m="legs">−1</div>
     </div>
-    <div class="card" data-c="cardio">
-      <div class="accent"></div>
-      <div><div class="name">Aeróbico</div><div class="sub">cardio · +10 min</div></div>
-      <div class="right"><div class="count" id="c-cardio">0</div><div class="plus sm">+10</div></div>
-      <div class="minus" data-m="cardio">−10</div>
-    </div>
   </div>
 
   <div class="panel">
@@ -157,13 +150,12 @@
 <script>
 (() => {
   const KEY = "sets_tracker_v1";
-  const CATS = ["pull","push","legs","cardio"];
+  const CATS = ["pull","push","legs"];
   // thresholds: mínimo / bom sustentável / mais resultado
   const METRICS = [
-    {c:"pull",  name:"PULL",      min:2,   good:4,   target:10,  unit:"séries"},
-    {c:"push",  name:"PUSH",      min:2,   good:4,   target:10,  unit:"séries"},
-    {c:"legs",  name:"LEGS",      min:2,   good:4,   target:10,  unit:"séries"},
-    {c:"cardio",name:"AERÓBICO",  min:150, good:200, target:300, unit:"min"},
+    {c:"pull", name:"PULL", min:2, good:4, target:10, unit:"séries"},
+    {c:"push", name:"PUSH", min:2, good:4, target:10, unit:"séries"},
+    {c:"legs", name:"LEGS", min:2, good:4, target:10, unit:"séries"},
   ];
   let offset = 0; // weeks from current
 
@@ -210,11 +202,11 @@
 
   function week(off){
     const k = isoKey(dateForOffset(off));
-    return Object.assign({pull:0,push:0,legs:0,cardio:0}, data[k]||{});
+    return Object.assign({pull:0,push:0,legs:0}, data[k]||{});
   }
   function setWeek(off, w){
     const k = isoKey(dateForOffset(off));
-    if((w.pull||0)+(w.push||0)+(w.legs||0)+(w.cardio||0) <= 0) delete data[k];
+    if((w.pull||0)+(w.push||0)+(w.legs||0) <= 0) delete data[k];
     else data[k] = w;
     save();
   }
@@ -231,7 +223,7 @@
     const weeks = Array.from({length:8}, (_, i) => isoKey(dateForOffset(-i)));
     const hasData = weeks.some(k => data[k]);
     if(!hasData) return { n:0, avg:{} };
-    const sum = {pull:0,push:0,legs:0,cardio:0};
+    const sum = {pull:0,push:0,legs:0};
     weeks.forEach(k=>{ const w=data[k]||{}; CATS.forEach(c=> sum[c]+=(w[c]||0)); });
     const avg = {}; CATS.forEach(c=> avg[c] = sum[c]/weeks.length);
     return { n:weeks.length, avg };
@@ -296,9 +288,9 @@
   // ---- events ----
   document.getElementById("cards").addEventListener("click", e=>{
     const minus = e.target.closest(".minus");
-    if(minus){ e.stopPropagation(); bump(minus.dataset.m, minus.dataset.m==="cardio"?-10:-1); return; }
+    if(minus){ e.stopPropagation(); bump(minus.dataset.m, -1); return; }
     const card = e.target.closest(".card");
-    if(card){ bump(card.dataset.c, card.dataset.c==="cardio"?+10:+1); }
+    if(card){ bump(card.dataset.c, +1); }
   });
   document.getElementById("prev").onclick = ()=>{ offset--; render(); };
   document.getElementById("next").onclick = ()=>{ if(offset<0){offset++; render();} };
